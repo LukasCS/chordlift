@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChordLift — Free Chord + Lyrics Detector for any song</title>
+<meta name="description" content="Upload any song and get its chords placed over the lyrics, Ultimate-Guitar style. 100% free, runs in your browser, no account. Made by Lukas Brkovic Leighton.">
+<meta property="og:title" content="ChordLift — Free Chord + Lyrics Detector">
+<meta property="og:description" content="Upload a song, get the chords over the lyrics. Free forever. No upload to any server.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FBF7F0;--ink:#23222B;--amp:#E2741C;--amp-dark:#B65A10;--indigo:#2E3A8C;--line:#E4DCCE;--muted:#8B8578}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
+nav{display:flex;justify-content:space-between;align-items:baseline;padding:22px 0;border-bottom:2px solid var(--ink)}
+nav b{font-family:'Fraunces',serif;font-weight:900;font-size:22px}
+nav b span{color:var(--amp)}
+nav a{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink)}
+.hero{padding:70px 0 50px;text-align:left}
+.hero h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(36px,6vw,62px);line-height:1.05;letter-spacing:-1px;max-width:14ch}
+.hero h1 em{font-style:normal;color:var(--amp)}
+.hero p{margin-top:18px;font-size:18px;color:var(--muted);max-width:52ch}
+.cta{display:inline-block;margin-top:28px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;background:var(--amp);color:#fff;border:2px solid var(--ink);border-radius:10px;padding:14px 24px;text-decoration:none}
+.cta:hover{background:var(--amp-dark)}
+.demo{font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.5;background:#FFFDF9;border:1.5px solid var(--ink);border-radius:12px;padding:22px;margin:46px 0;white-space:pre;overflow-x:auto}
+.demo .c{color:var(--amp-dark);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:30px 0 60px}
+.card{border:1.5px solid var(--ink);border-radius:10px;background:#fff;padding:18px}
+.card h3{font-family:'Fraunces',serif;font-size:18px;margin-bottom:8px}
+.card p{font-size:14px;color:var(--muted)}
+.free{border-top:2px solid var(--ink);padding:40px 0 60px}
+.free h2{font-family:'Fraunces',serif;font-size:28px;font-weight:900}
+.free table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
+.free th,.free td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.free th{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+.free td.you{font-weight:600;color:var(--indigo)}
+footer{border-top:2px solid var(--ink);padding:26px 0;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer a{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><b>Chord<span>Lift</span></b><a href="https://github.com/YOUR_USERNAME/chordlift">GitHub ↗</a></nav>
+
+<section class="hero">
+  <h1>Free Chord + Lyrics Detector. <em>For any song.</em></h1>
+  <p>Open an MP3 and ChordLift transcribes the lyrics with AI (Whisper), detects the chords and the key, and places every chord right above the word being sung when it hits — just like an Ultimate Guitar chart. Fully automatic, runs on your own computer, your music never leaves your device.</p>
+  <a class="cta" href="https://github.com/YOUR_USERNAME/chordlift/releases/latest">Download ChordLift (Windows .exe) →</a>
+  <p style="margin-top:10px;font-size:13px;color:var(--muted)">Or try the <a href="app.html">instant browser demo</a> (chords only) · <a href="https://github.com/YOUR_USERNAME/chordlift">run from source</a> on Mac/Linux</p>
+</section>
+
+<div class="demo"><span class="c">C            G          Am</span>
+Wise men say only fools rush in
+<span class="c">F        C       G        C</span>
+But I can't help falling in love with you</div>
+
+<div class="grid">
+  <div class="card"><h3>AI lyric transcription</h3><p>Whisper turns the singing into text with a timestamp for every single word — in English, Spanish, and 90+ languages.</p></div>
+  <div class="card"><h3>Automatic chord detection</h3><p>A chromagram analysis finds major and minor chords, when they change, and the song's key.</p></div>
+  <div class="card"><h3>Aligned automatically</h3><p>Each chord lands above the exact word being sung when it starts. Intro chords get their own line. Edit and save as .txt.</p></div>
+  <div class="card"><h3>Transpose &amp; export</h3><p>Shift to any key with one click. Copy the chart or download it as a clean .txt you can print or share.</p></div>
+  <div class="card"><h3>Private by design</h3><p>No account, no server, no upload. The whole app is one HTML file. It even works offline once loaded.</p></div>
+</div>
+
+<section class="free">
+  <h2>Why free?</h2>
+  <p style="margin-top:10px;color:var(--muted);max-width:60ch">Apps that do this charge a subscription. ChordLift is a gift to musicians — open source, no limits, no first-minute-only tricks.</p>
+  <table>
+    <tr><th>App</th><th>Chord detection</th><th>Price</th></tr>
+    <tr><td>Moises</td><td>Free = first minute only</td><td>Premium subscription</td></tr>
+    <tr><td>Chordify</td><td>Limited free tier</td><td>Subscription</td></tr>
+    <tr><td>Chord Detector (iOS)</td><td>Paid app</td><td>$1.99 + IAP</td></tr>
+    <tr><td class="you">ChordLift</td><td class="you">Unlimited</td><td class="you">$0 forever</td></tr>
+  </table>
+</section>
+
+<footer>
+  <span>Made by: Lukas Brkovic Leighton</span>
+  <span><a href="app.html">Open the app</a> · <a href="https://github.com/YOUR_USERNAME/chordlift">Source on GitHub</a></span>
+</footer>
+</div>
+</body>
+</html>

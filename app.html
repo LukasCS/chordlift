@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChordLift — Turn any song into a chord chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBF7F0; --ink:#23222B; --amp:#E2741C; --amp-dark:#B65A10;
+  --indigo:#2E3A8C; --line:#E4DCCE; --muted:#8B8578;
+  --mono:'JetBrains Mono',monospace; --body:'Inter',sans-serif; --display:'Fraunces',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);min-height:100vh}
+header{display:flex;align-items:baseline;justify-content:space-between;padding:20px 28px;border-bottom:2px solid var(--ink)}
+header h1{font-family:var(--display);font-weight:900;font-size:26px;letter-spacing:-.5px}
+header h1 span{color:var(--amp)}
+header .by{font-family:var(--mono);font-size:11px;color:var(--muted)}
+main{max-width:980px;margin:0 auto;padding:28px 20px 80px}
+.step{margin-bottom:30px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}
+.step-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1.5px solid var(--line)}
+.step-num{font-family:var(--mono);font-weight:700;font-size:12px;background:var(--ink);color:var(--paper);border-radius:6px;padding:3px 8px}
+.step-head h2{font-family:var(--display);font-size:19px;font-weight:700}
+.step-body{padding:18px}
+.drop{border:2px dashed var(--amp);border-radius:10px;padding:38px 20px;text-align:center;cursor:pointer;transition:background .15s}
+.drop:hover,.drop.over{background:#FDF1E4}
+.drop p{color:var(--muted);font-size:14px;margin-top:6px}
+.drop strong{font-size:16px}
+button{font-family:var(--mono);font-weight:700;font-size:13px;border:1.5px solid var(--ink);background:var(--amp);color:#fff;border-radius:8px;padding:10px 16px;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,.drop:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+textarea{width:100%;min-height:170px;border:1.5px solid var(--line);border-radius:8px;padding:12px;font-family:var(--mono);font-size:13px;resize:vertical;background:#FFFDF9}
+textarea:focus{outline:2px solid var(--amp)}
+.bar{height:10px;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff;margin-top:14px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--amp);transition:width .2s}
+.meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:10px}
+.keybadge{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--indigo);border:1.5px solid var(--indigo);border-radius:6px;padding:3px 8px;margin-left:8px}
+.timeline{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{font-family:var(--mono);font-size:12px;font-weight:700;border:1.5px solid var(--ink);border-radius:6px;padding:4px 8px;background:#FFF3E6;cursor:grab}
+.chip small{font-weight:400;color:var(--muted);margin-left:5px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select{font-family:var(--mono);font-size:13px;border:1.5px solid var(--ink);border-radius:8px;padding:9px 10px;background:#fff}
+/* the chart — signature element */
+#chart{font-family:var(--mono);font-size:14px;line-height:1.45;background:#FFFDF9;border:1.5px solid var(--line);border-radius:8px;padding:20px;white-space:pre;overflow-x:auto;min-height:120px}
+#chart .c{color:var(--amp-dark);font-weight:700}
+.word{cursor:pointer;border-radius:3px}
+.word:hover{background:#FDE8D2}
+.word.has{}
+audio{width:100%;margin-top:12px}
+.hint{font-size:13px;color:var(--muted);margin-top:10px}
+footer{text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted);padding:24px}
+.hidden{display:none}
+@media (max-width:600px){header{padding:14px 16px}.step-body{padding:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chord<span>Lift</span></h1>
+  <div class="by">Made by: Lukas Brkovic Leighton · Free forever</div>
+</header>
+<main>
+
+<section class="step">
+  <div class="step-head"><span class="step-num">1</span><h2>Upload your song</h2></div>
+  <div class="step-body">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload audio file">
+      <strong>Drop an audio file here or click to choose</strong>
+      <p>MP3, WAV, M4A, OGG, FLAC — analyzed 100% in your browser. Nothing is uploaded to any server.</p>
+    </div>
+    <input type="file" id="file" accept="audio/*" class="hidden">
+    <div class="bar" id="bar"><i id="fill"></i></div>
+    <div class="meta" id="meta"></div>
+    <audio id="player" controls class="hidden"></audio>
+  </div>
+</section>
+
+<section class="step hidden" id="stepChords">
+  <div class="step-head"><span class="step-num">2</span><h2>Detected chords</h2><span class="keybadge hidden" id="keyBadge"></span></div>
+  <div class="step-body">
+    <div class="timeline" id="timeline"></div>
+    <p class="hint">Each chord shows its start time. Detection is automatic (chromagram + template matching) and works best on songs with clear harmony. Drag a chip onto a word below, or just use Auto-place.</p>
+  </div>
+</section>
+
+<section class="step hidden" id="stepLyrics">
+  <div class="step-head"><span class="step-num">3</span><h2>Add lyrics &amp; place chords</h2></div>
+  <div class="step-body">
+    <textarea id="lyrics" placeholder="Paste the song lyrics here, one line per sung line...&#10;&#10;Tip: while the song plays, you can also tap a word in the chart at the exact moment a line starts — ChordLift will sync chords to your taps."></textarea>
+    <div class="controls" style="margin-top:14px">
+      <button id="build">Build chart</button>
+      <button id="auto" class="ghost" disabled>Auto-place chords</button>
+      <select id="transpose" disabled>
+        <option value="0">Transpose: 0</option>
+        <option value="1">+1</option><option value="2">+2</option><option value="3">+3</option>
+        <option value="4">+4</option><option value="5">+5</option><option value="6">+6</option>
+        <option value="-1">-1</option><option value="-2">-2</option><option value="-3">-3</option>
+        <option value="-4">-4</option><option value="-5">-5</option>
+      </select>
+      <button id="copy" class="ghost" disabled>Copy chart</button>
+      <button id="download" class="ghost" disabled>Download .txt</button>
+    </div>
+    <div id="chart" aria-live="polite">Your chart will appear here.</div>
+    <p class="hint">Click any word to attach the next unplaced chord to it (or to remove a chord already there). Play the song with the player above and tap along — that's how you get Ultimate-Guitar-accurate placement.</p>
+  </div>
+</section>
+
+</main>
+<footer>ChordLift · free &amp; open source · Made by Lukas Brkovic Leighton</footer>
+
+<script>
+"use strict";
+/* ================= FFT (radix-2, in-place) ================= */
+function fft(re, im){
+  const n = re.length;
+  for(let i=1,j=0;i<n;i++){
+    let bit=n>>1;
+    for(;j&bit;bit>>=1) j^=bit;
+    j^=bit;
+    if(i<j){ [re[i],re[j]]=[re[j],re[i]]; [im[i],im[j]]=[im[j],im[i]]; }
+  }
+  for(let len=2;len<=n;len<<=1){
+    const ang=-2*Math.PI/len, wr=Math.cos(ang), wi=Math.sin(ang);
+    for(let i=0;i<n;i+=len){
+      let cr=1, ci=0;
+      for(let k=0;k<len/2;k++){
+        const ur=re[i+k], ui=im[i+k];
+        const vr=re[i+k+len/2]*cr - im[i+k+len/2]*ci;
+        const vi=re[i+k+len/2]*ci + im[i+k+len/2]*cr;
+        re[i+k]=ur+vr; im[i+k]=ui+vi;
+        re[i+k+len/2]=ur-vr; im[i+k+len/2]=ui-vi;
+        const ncr=cr*wr-ci*wi; ci=cr*wi+ci*wr; cr=ncr;
+      }
+    }
+  }
+}
+
+/* ================= Chord detection ================= */
+const NOTES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const TEMPLATES=[];
+for(let r=0;r<12;r++){
+  const maj=new Array(12).fill(0); maj[r]=1; maj[(r+4)%12]=1; maj[(r+7)%12]=1;
+  const min=new Array(12).fill(0); min[r]=1; min[(r+3)%12]=1; min[(r+7)%12]=1;
+  TEMPLATES.push({name:NOTES[r],v:maj,root:r,minor:false});
+  TEMPLATES.push({name:NOTES[r]+"m",v:min,root:r,minor:true});
+}
+function cosineSim(a,b){
+  let dot=0,na=0,nb=0;
+  for(let i=0;i<12;i++){dot+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i];}
+  return na&&nb ? dot/Math.sqrt(na*nb) : 0;
+}
+
+async function detectChords(buffer, onProgress){
+  const sr=buffer.sampleRate;
+  // mono downmix
+  const n=buffer.length;
+  const mono=new Float32Array(n);
+  for(let c=0;c<buffer.numberOfChannels;c++){
+    const d=buffer.getChannelData(c);
+    for(let i=0;i<n;i++) mono[i]+=d[i]/buffer.numberOfChannels;
+  }
+  const FRAME=8192, HOP=4096;
+  const hann=new Float32Array(FRAME);
+  for(let i=0;i<FRAME;i++) hann[i]=0.5-0.5*Math.cos(2*Math.PI*i/FRAME);
+  // precompute bin -> pitch class map (55 Hz .. 1760 Hz)
+  const binPC=new Int8Array(FRAME/2).fill(-1);
+  const binW=new Float32Array(FRAME/2);
+  for(let b=1;b<FRAME/2;b++){
+    const f=b*sr/FRAME;
+    if(f<55||f>1760) continue;
+    const midi=69+12*Math.log2(f/440);
+    const pc=((Math.round(midi)%12)+12)%12;
+    const dist=Math.abs(midi-Math.round(midi));
+    if(dist<0.35){ binPC[b]=pc; binW[b]=1-dist*2; }
+  }
+  const frames=[];
+  const re=new Float32Array(FRAME), im=new Float32Array(FRAME);
+  const total=Math.max(1,Math.floor((n-FRAME)/HOP));
+  for(let pos=0,fi=0; pos+FRAME<=n; pos+=HOP,fi++){
+    for(let i=0;i<FRAME;i++){ re[i]=mono[pos+i]*hann[i]; im[i]=0; }
+    fft(re,im);
+    const chroma=new Float32Array(12);
+    let energy=0;
+    for(let b=1;b<FRAME/2;b++){
+      const pc=binPC[b];
+      if(pc<0) continue;
+      const mag=Math.sqrt(re[b]*re[b]+im[b]*im[b]);
+      chroma[pc]+=mag*binW[b]; energy+=mag;
+    }
+    frames.push({t:pos/sr, chroma, energy});
+    if(fi%40===0){ onProgress(fi/total); await new Promise(r=>setTimeout(r,0)); }
+  }
+  // classify per frame
+  const labels=frames.map(f=>{
+    if(f.energy<1e-3) return null;
+    let best=null,bs=-1;
+    for(const tpl of TEMPLATES){
+      const s=cosineSim(f.chroma,tpl.v);
+      if(s>bs){bs=s;best=tpl;}
+    }
+    return bs>0.55?best:null;
+  });
+  // median-style smoothing (mode over window of 5)
+  const smooth=labels.map((_,i)=>{
+    const w={};
+    for(let j=Math.max(0,i-2);j<=Math.min(labels.length-1,i+2);j++){
+      const L=labels[j]; if(!L)continue;
+      w[L.name]=(w[L.name]||0)+1;
+    }
+    let bn=null,bc=0;
+    for(const k in w) if(w[k]>bc){bc=w[k];bn=k;}
+    return bn;
+  });
+  // merge into segments, drop blips < 0.6s
+  const segs=[];
+  for(let i=0;i<smooth.length;i++){
+    const name=smooth[i];
+    if(!name) continue;
+    if(segs.length && segs[segs.length-1].name===name){
+      segs[segs.length-1].end=frames[i].t;
+    } else {
+      segs.push({name, start:frames[i].t, end:frames[i].t});
+    }
+  }
+  const clean=segs.filter(s=>s.end-s.start>=0.55);
+  // merge again after filtering
+  const merged=[];
+  for(const s of clean){
+    if(merged.length && merged[merged.length-1].name===s.name) merged[merged.length-1].end=s.end;
+    else merged.push({...s});
+  }
+  // key estimate: total chroma -> Krumhansl-lite (major/minor template over summed chroma)
+  const sum=new Float32Array(12);
+  for(const f of frames) for(let i=0;i<12;i++) sum[i]+=f.chroma[i];
+  let key="?",ks=-1;
+  for(const tpl of TEMPLATES){
+    const s=cosineSim(sum,tpl.v);
+    if(s>ks){ks=s;key=tpl.name;}
+  }
+  return {segments:merged, key};
+}
+
+/* ================= App state ================= */
+let chords=[];          // [{name,start}]
+let lines=[];           // [{words:[{text,chordIdx|null}]}]
+let songDuration=0;
+let nextChord=0;
+const $=id=>document.getElementById(id);
+
+/* ---- upload ---- */
+const drop=$("drop"), fileInput=$("file");
+drop.addEventListener("click",()=>fileInput.click());
+drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")fileInput.click();});
+drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over");});
+drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");
+  if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);});
+fileInput.addEventListener("change",()=>{if(fileInput.files[0])handleFile(fileInput.files[0]);});
+
+async function handleFile(file){
+  $("meta").textContent="Decoding "+file.name+" …";
+  $("bar").style.display="block"; $("fill").style.width="2%";
+  const url=URL.createObjectURL(file);
+  const player=$("player"); player.src=url; player.classList.remove("hidden");
+  try{
+    const arr=await file.arrayBuffer();
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const buf=await ctx.decodeAudioData(arr);
+    songDuration=buf.duration;
+    $("meta").textContent="Analyzing chords… (runs locally, ~"+Math.round(buf.duration/10)+"s)";
+    const {segments,key}=await detectChords(buf,p=>{$("fill").style.width=(2+p*96)+"%";});
+    ctx.close();
+    $("fill").style.width="100%";
+    chords=segments.map(s=>({name:s.name,start:s.start}));
+    $("meta").textContent=file.name+" · "+fmt(buf.duration)+" · "+chords.length+" chord changes detected";
+    $("keyBadge").textContent="Key: "+key; $("keyBadge").classList.remove("hidden");
+    renderTimeline();
+    $("stepChords").classList.remove("hidden");
+    $("stepLyrics").classList.remove("hidden");
+    $("auto").disabled=false;
+    setTimeout(()=>$("bar").style.display="none",800);
+  }catch(err){
+    $("meta").textContent="Could not decode that file ("+err.message+"). Try an MP3 or WAV.";
+    $("bar").style.display="none";
+  }
+}
+function fmt(s){const m=Math.floor(s/60),x=Math.floor(s%60);return m+":"+String(x).padStart(2,"0");}
+
+function renderTimeline(){
+  const tl=$("timeline"); tl.innerHTML="";
+  chords.forEach((c,i)=>{
+    const el=document.createElement("span");
+    el.className="chip"; el.draggable=true;
+    el.innerHTML=transposedName(c.name)+"<small>"+fmt(c.start)+"</small>";
+    el.addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain",String(i)));
+    el.addEventListener("click",()=>{const p=$("player");p.currentTime=Math.max(0,c.start-0.3);p.play();});
+    tl.appendChild(el);
+  });
+}
+
+/* ---- transpose ---- */
+function transposedName(name){
+  const t=parseInt($("transpose").value||"0",10);
+  if(!t) return name;
+  const minor=name.endsWith("m");
+  const root=minor?name.slice(0,-1):name;
+  const idx=NOTES.indexOf(root);
+  if(idx<0) return name;
+  return NOTES[(idx+t+120)%12]+(minor?"m":"");
+}
+$("transpose").addEventListener("change",()=>{renderTimeline();renderChart();});
+
+/* ---- chart ---- */
+$("build").addEventListener("click",()=>{
+  const txt=$("lyrics").value.trim();
+  if(!txt){alert("Paste the lyrics first.");return;}
+  lines=txt.split(/\n/).map(l=>({words:l.split(/\s+/).filter(Boolean).map(w=>({text:w,chordIdx:null}))}));
+  nextChord=0;
+  ["auto","copy","download","transpose"].forEach(id=>$(id).disabled=false);
+  renderChart();
+});
+
+$("auto").addEventListener("click",()=>{
+  // proportional time mapping: lyric lines spread evenly across song duration,
+  // each chord lands on the nearest word by time. Approximate but a great starting point.
+  if(!lines.length){alert("Build the chart first (paste lyrics, click Build chart).");return;}
+  lines.forEach(L=>L.words.forEach(w=>w.chordIdx=null));
+  const sung=lines.filter(L=>L.words.length);
+  const totalWords=sung.reduce((a,L)=>a+L.words.length,0);
+  if(!totalWords||!chords.length) return;
+  // assign each word a pseudo-time across [intro offset, duration]
+  const start=chords[0].start, end=songDuration||((chords[chords.length-1].start)+4);
+  const span=Math.max(1,end-start);
+  const flat=[];
+  sung.forEach(L=>L.words.forEach(w=>flat.push(w)));
+  flat.forEach((w,i)=>w._t=start+span*(i/flat.length));
+  chords.forEach((c,ci)=>{
+    let best=null,bd=1e9;
+    for(const w of flat){
+      const d=Math.abs(w._t-c.start);
+      if(d<bd && w.chordIdx===null){bd=d;best=w;}
+    }
+    if(best) best.chordIdx=ci;
+  });
+  renderChart();
+});
+
+function renderChart(){
+  const chart=$("chart");
+  if(!lines.length){chart.textContent="Your chart will appear here.";return;}
+  chart.innerHTML="";
+  lines.forEach((L,li)=>{
+    if(!L.words.length){chart.appendChild(document.createTextNode("\n"));return;}
+    // build chord line + lyric line with aligned columns
+    let chordLine="", lyricLine="";
+    const spans=[];
+    L.words.forEach((w,wi)=>{
+      const col=lyricLine.length;
+      if(w.chordIdx!==null){
+        const cn=transposedName(chords[w.chordIdx].name);
+        while(chordLine.length<col) chordLine+=" ";
+        chordLine+=cn;
+      }
+      spans.push({col,w,li,wi});
+      lyricLine+=w.text+" ";
+    });
+    if(chordLine.trim()){
+      const cEl=document.createElement("span");
+      cEl.className="c"; cEl.textContent=chordLine+"\n";
+      chart.appendChild(cEl);
+    }
+    // lyric line as clickable words
+    L.words.forEach((w,wi)=>{
+      const s=document.createElement("span");
+      s.className="word"+(w.chordIdx!==null?" has":"");
+      s.textContent=w.text;
+      s.addEventListener("click",()=>wordClick(li,wi));
+      s.addEventListener("dragover",e=>e.preventDefault());
+      s.addEventListener("drop",e=>{
+        e.preventDefault();
+        const ci=parseInt(e.dataTransfer.getData("text/plain"),10);
+        if(!isNaN(ci)){w.chordIdx=ci;renderChart();}
+      });
+      chart.appendChild(s);
+      chart.appendChild(document.createTextNode(" "));
+    });
+    chart.appendChild(document.createTextNode("\n"));
+  });
+}
+
+function wordClick(li,wi){
+  const w=lines[li].words[wi];
+  if(w.chordIdx!==null){w.chordIdx=null;}        // remove
+  else{
+    // attach next unplaced chord; if playing, attach the chord nearest to playhead
+    const p=$("player");
+    if(!p.paused && chords.length){
+      let best=0,bd=1e9;
+      chords.forEach((c,i)=>{const d=Math.abs(c.start-p.currentTime);if(d<bd){bd=d;best=i;}});
+      w.chordIdx=best;
+    } else {
+      const placed=new Set();
+      lines.forEach(L=>L.words.forEach(x=>{if(x.chordIdx!==null)placed.add(x.chordIdx);}));
+      let i=0; while(i<chords.length&&placed.has(i))i++;
+      if(i<chords.length) w.chordIdx=i;
+    }
+  }
+  renderChart();
+}
+
+/* ---- export ---- */
+function chartText(){
+  let out="";
+  lines.forEach(L=>{
+    if(!L.words.length){out+="\n";return;}
+    let cl="",ll="";
+    L.words.forEach(w=>{
+      const col=ll.length;
+      if(w.chordIdx!==null){
+        while(cl.length<col)cl+=" ";
+        cl+=transposedName(chords[w.chordIdx].name);
+      }
+      ll+=w.text+" ";
+    });
+    if(cl.trim())out+=cl+"\n";
+    out+=ll.trimEnd()+"\n";
+  });
+  return out+"\n— Chart made with ChordLift (free) · Made by Lukas Brkovic Leighton\n";
+}
+$("copy").addEventListener("click",async()=>{
+  await navigator.clipboard.writeText(chartText());
+  $("copy").textContent="Copied!"; setTimeout(()=>$("copy").textContent="Copy chart",1200);
+});
+$("download").addEventListener("click",()=>{
+  const blob=new Blob([chartText()],{type:"text/plain"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="chordlift-chart.txt"; a.click();
+});
+</script>
+</body>
+</html>
