@@ -59,3 +59,7 @@ git push -u origin main
 
 ## License
 MIT — free for everyone, forever.
+
+## Screenshots
+
+![The live page, screenshot 1](shots/page-1.png)
